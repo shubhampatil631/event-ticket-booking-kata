@@ -4,7 +4,12 @@ from fastapi.responses import JSONResponse
 
 
 class AppError(Exception):
-    def __init__(self, detail: str, code: str, status_code: int = status.HTTP_400_BAD_REQUEST) -> None:
+    def __init__(
+        self,
+        detail: str,
+        code: str,
+        status_code: int = status.HTTP_400_BAD_REQUEST,
+    ) -> None:
         self.detail = detail
         self.code = code
         self.status_code = status_code
