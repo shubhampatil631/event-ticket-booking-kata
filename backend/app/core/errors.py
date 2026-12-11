@@ -3,6 +3,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -46,7 +47,7 @@ def _error_response(
         content={
             "code": code,
             "message": message,
-            "details": details,
+            "details": jsonable_encoder(details),
             "request_id": req_id,
         },
         headers={"X-Request-ID": req_id},
