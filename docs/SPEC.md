@@ -127,7 +127,7 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 
 | Requirement | Test Name(s) |
 | --- | --- |
-| Health check (`GET /health`) | |
+| Health check (`GET /health`) | `test_health_returns_ok` |
 | US-1.1 User registration | |
 | US-1.2 User login & JWT | |
 | US-1.3 Protected & Admin RBAC | |
