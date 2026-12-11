@@ -1,3 +1,4 @@
+import hashlib
 from decimal import Decimal
 
 from fastapi import status
@@ -5,7 +6,14 @@ from fastapi import status
 from app.core.clock import Clock
 from app.core.errors import AppError
 from app.models import Booking, BookingStatus, Event
-from app.repositories.booking_repository import BookingRepositoryProtocol
+from app.repositories.booking_repository import (
+    BookingRepositoryProtocol,
+    DuplicateIdempotencyKeyError,
+)
+
+
+def _hash_booking_request(*, event_id: int, tickets: int) -> str:
+    return hashlib.sha256(f"{event_id}:{tickets}".encode()).hexdigest()
 
 
 class BookingService:
@@ -13,7 +21,28 @@ class BookingService:
         self._repo = repo
         self._clock = clock
 
-    def book_tickets(self, *, user_id: int, event_id: int, tickets: int) -> Booking:
+    def book_tickets(
+        self,
+        *,
+        user_id: int,
+        event_id: int,
+        tickets: int,
+        idempotency_key: str | None = None,
+    ) -> Booking:
+        request_hash = (
+            _hash_booking_request(event_id=event_id, tickets=tickets)
+            if idempotency_key is not None
+            else None
+        )
+        if idempotency_key is not None and request_hash is not None:
+            existing = self._repo.get_idempotency_record(user_id=user_id, key=idempotency_key)
+            if existing is not None:
+                return self._resolve_existing_idempotency(
+                    existing_hash=existing.request_hash,
+                    request_hash=request_hash,
+                    booking_id=existing.booking_id,
+                )
+
         event = self._repo.get_event(event_id)
         if event is None:
             raise AppError(
@@ -47,8 +76,43 @@ class BookingService:
             total_price=total_price,
             booked_at=now,
         )
-        self._repo.commit()
+        if idempotency_key is not None and request_hash is not None:
+            self._repo.insert_idempotency_record(
+                user_id=user_id,
+                key=idempotency_key,
+                request_hash=request_hash,
+                booking_id=booking.id,
+                created_at=now,
+            )
+        try:
+            self._repo.commit()
+        except DuplicateIdempotencyKeyError:
+            assert idempotency_key is not None and request_hash is not None
+            winner = self._repo.get_idempotency_record(user_id=user_id, key=idempotency_key)
+            assert winner is not None
+            return self._resolve_existing_idempotency(
+                existing_hash=winner.request_hash,
+                request_hash=request_hash,
+                booking_id=winner.booking_id,
+            )
         return booking
+
+    def _resolve_existing_idempotency(
+        self,
+        *,
+        existing_hash: str,
+        request_hash: str,
+        booking_id: int,
+    ) -> Booking:
+        if existing_hash != request_hash:
+            raise AppError(
+                message="Idempotency-Key already used with a different request payload",
+                code="IDEMPOTENCY_KEY_CONFLICT",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+        existing_booking = self._repo.get_booking(booking_id)
+        assert existing_booking is not None
+        return existing_booking
 
     def list_my_bookings(self, *, user_id: int) -> list[tuple[Booking, Event, bool]]:
         now = self._clock.now()

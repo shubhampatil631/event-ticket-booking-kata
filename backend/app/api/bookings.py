@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Header, status
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock, get_clock
@@ -36,11 +36,13 @@ def book_tickets(
     body: BookTicketsRequest,
     current_user: Annotated[User, Depends(require_user)],
     service: Annotated[BookingService, Depends(_get_booking_service)],
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=128)] = None,
 ) -> Booking:
     return service.book_tickets(
         user_id=current_user.id,
         event_id=event_id,
         tickets=body.tickets,
+        idempotency_key=idempotency_key,
     )
 
 

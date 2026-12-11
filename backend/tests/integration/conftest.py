@@ -48,7 +48,12 @@ def db_engine(test_settings: Settings) -> Generator[Engine, None, None]:
 def _clean_db(db_engine: Engine) -> Generator[None, None, None]:
     yield
     with db_engine.begin() as conn:
-        conn.execute(text("TRUNCATE TABLE bookings, events, users RESTART IDENTITY CASCADE"))
+        conn.execute(
+            text(
+                "TRUNCATE TABLE idempotency_keys, bookings, events, users "
+                "RESTART IDENTITY CASCADE"
+            )
+        )
 
 
 @pytest.fixture

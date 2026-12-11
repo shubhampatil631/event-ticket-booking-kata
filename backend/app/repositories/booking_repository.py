@@ -3,9 +3,14 @@ from decimal import Decimal
 from typing import Protocol
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Booking, BookingStatus, Event
+from app.models import Booking, BookingStatus, Event, IdempotencyRecord
+
+
+class DuplicateIdempotencyKeyError(Exception):
+    pass
 
 
 class BookingRepositoryProtocol(Protocol):
@@ -22,6 +27,16 @@ class BookingRepositoryProtocol(Protocol):
         total_price: Decimal,
         booked_at: datetime,
     ) -> Booking: ...
+    def get_idempotency_record(self, *, user_id: int, key: str) -> IdempotencyRecord | None: ...
+    def insert_idempotency_record(
+        self,
+        *,
+        user_id: int,
+        key: str,
+        request_hash: str,
+        booking_id: int,
+        created_at: datetime,
+    ) -> IdempotencyRecord: ...
     def mark_cancelled(self, *, booking_id: int) -> int | None: ...
     def release_seats(self, *, event_id: int, tickets: int) -> None: ...
     def commit(self) -> None: ...
@@ -77,6 +92,32 @@ class SqlAlchemyBookingRepository:
         self._session.flush()
         return booking
 
+    def get_idempotency_record(self, *, user_id: int, key: str) -> IdempotencyRecord | None:
+        stmt = select(IdempotencyRecord).where(
+            IdempotencyRecord.user_id == user_id,
+            IdempotencyRecord.key == key,
+        )
+        return self._session.scalar(stmt)
+
+    def insert_idempotency_record(
+        self,
+        *,
+        user_id: int,
+        key: str,
+        request_hash: str,
+        booking_id: int,
+        created_at: datetime,
+    ) -> IdempotencyRecord:
+        record = IdempotencyRecord(
+            user_id=user_id,
+            key=key,
+            request_hash=request_hash,
+            booking_id=booking_id,
+            created_at=created_at,
+        )
+        self._session.add(record)
+        return record
+
     def mark_cancelled(self, *, booking_id: int) -> int | None:
         stmt = (
             update(Booking)
@@ -95,7 +136,11 @@ class SqlAlchemyBookingRepository:
         self._session.execute(stmt)
 
     def commit(self) -> None:
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as exc:
+            self._session.rollback()
+            raise DuplicateIdempotencyKeyError from exc
 
     def rollback(self) -> None:
         self._session.rollback()
