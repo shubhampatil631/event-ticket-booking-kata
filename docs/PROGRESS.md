@@ -29,3 +29,14 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Added `UserRepository`, `AuthService` (with dummy bcrypt check on unknown email), `require_user`/`require_admin` guards, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and `python -m app.seed_admin`.
   - Added [docs/adr/003-auth-jwt.md](file:///d:/agents/event-ticket-booking-kata/docs/adr/003-auth-jwt.md) and updated traceability in [docs/SPEC.md](file:///d:/agents/event-ticket-booking-kata/docs/SPEC.md).
 - **Checks run:** `uv run pytest tests/unit/ --cov=app --cov-report=term-missing` passed (12/12 unit tests; `errors.py` 95%, `security.py` 98%, `auth_service.py` 93%); `uv run ruff check .` passed; `uv run mypy app tests` passed (36 files). Integration tests in `tests/integration/test_auth.py` await Docker Desktop (`db-test`) to run against PostgreSQL.
+
+---
+
+## Part 3 — Events CRUD, Search, and Pagination
+- **Commits:** `286f2a7`..HEAD (Part 3)
+- **Changes:**
+  - Added [adr/004-search-and-pagination.md](adr/004-search-and-pagination.md) and updated `SPEC.md` pagination/update semantics and traceability matrix.
+  - Added `EventCategory` (`concert`, `conference`, `sports`, `theatre`), UTC normalization validator, `EventRepository`, `EventService`, and `/api/events` endpoints (`POST`, `GET`, `GET /search`, `PUT /:id`, `DELETE /:id`).
+  - Added Alembic migration `0002_event_search_indexes.py` (`ix_events_ticket_price`, `ix_events_datetime_price`).
+  - Added integration tests (`test_events.py`, `test_events_search.py`, `test_events_manage.py`) and `EventService` unit tests (`test_event_service.py`).
+- **Checks run:** `uv run pytest tests/unit/` passed (14/14 unit tests); `uv run ruff check .` passed; `uv run mypy app tests` passed (44 files). Integration tests await `postgres:16-alpine` image pull / `db-test` startup.

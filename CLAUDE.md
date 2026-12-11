@@ -47,7 +47,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - [x] Part 0: Context, rules, working style, repo initialization
 - [x] Part 1: Spec, ADRs, backend scaffold, Postgres test harness, /health walking skeleton
 - [x] Part 2: Authentication, JWT guards, central error format, admin seed CLI
-- [ ] Part 3: Pending
+- [x] Part 3: Events CRUD, search, offset pagination, search indexes migration
 - [ ] Part 4: Pending
 - [ ] Part 5: Pending
 - [ ] Part 6: Pending

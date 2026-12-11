@@ -133,11 +133,11 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 | US-1.1 User registration | `test_register_returns_user_without_password_hash`, `test_register_duplicate_email_returns_409`, `test_register_email_is_case_insensitive`, `test_register_invalid_payloads_return_422`, `test_register_ignores_client_supplied_role`, `test_service_register_normalizes_email_and_forces_user_role`, `test_service_register_duplicate_raises_409` |
 | US-1.2 User login & JWT | `test_login_returns_token_and_expiry`, `test_login_wrong_password_and_unknown_email_return_identical_401`, `test_login_malformed_body_returns_422`, `test_create_and_decode_access_token`, `test_service_login_unknown_and_wrong_password_identical_401` |
 | US-1.3 Protected & Admin RBAC | `test_token_errors_return_401_standard_format`, `test_require_user_and_require_admin_guards`, `test_decode_expired_token_raises_401`, `test_decode_tampered_token_raises_401`, `test_seed_admin_creates_admin_when_missing`, `test_seed_admin_is_idempotent` |
-| US-2.1 Create event & unique code | |
-| US-2.2 List upcoming events | |
-| US-2.3 Search events | |
-| US-2.4 Update event | |
-| US-2.5 Delete event | |
+| US-2.1 Create event & unique code | `test_create_event_success_admin`, `test_create_event_normalizes_offset_datetime_to_utc`, `test_create_event_requires_admin_and_auth`, `test_create_event_duplicate_code_returns_409`, `test_create_event_validation_errors_return_422`, `test_event_service_create_and_duplicate_code` |
+| US-2.2 List upcoming events | `test_list_upcoming_events_filters_past_and_boundary_and_paginates`, `test_list_events_rejects_invalid_pagination` |
+| US-2.3 Search events | `test_search_events_filters_individually_and_combined`, `test_search_events_empty_results_return_200`, `test_search_events_invalid_ranges_return_422` |
+| US-2.4 Update event | `test_update_event_success_and_keeping_own_code`, `test_update_event_auth_404_and_duplicate_code_409`, `test_update_past_event_or_moving_to_past_rejected`, `test_event_service_update_and_delete_rules` |
+| US-2.5 Delete event | `test_delete_event_success_and_404`, `test_delete_event_with_bookings_returns_409`, `test_event_service_update_and_delete_rules` |
 | US-2.6 Add seats | |
 | US-3.1 Book tickets & concurrency | |
 | US-3.2 View my bookings | |
