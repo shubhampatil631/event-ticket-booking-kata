@@ -12,7 +12,12 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/health")
-def health_check(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
+def liveness_check() -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"status": "ok"})
+
+
+@router.get("/ready")
+def readiness_check(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
@@ -22,5 +27,5 @@ def health_check(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
         )
     return JSONResponse(
         status_code=status.HTTP_200_OK,
-        content={"status": "ok", "database": "ok"},
+        content={"status": "ready", "database": "ok"},
     )

@@ -25,7 +25,7 @@ class AppError(Exception):
         super().__init__(message)
 
 
-def _get_request_id(request: Request) -> str:
+def get_request_id(request: Request) -> str:
     existing: str | None = getattr(request.state, "request_id", None)
     if existing:
         return existing
@@ -44,7 +44,7 @@ def _error_response(
     details: Any = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    req_id = _get_request_id(request)
+    req_id = get_request_id(request)
     merged_headers = {"X-Request-ID": req_id, **(headers or {})}
     return JSONResponse(
         status_code=status_code,
@@ -64,7 +64,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        req_id = _get_request_id(request)
+        req_id = get_request_id(request)
         response = await call_next(request)
         response.headers.setdefault("X-Request-ID", req_id)
         return response
