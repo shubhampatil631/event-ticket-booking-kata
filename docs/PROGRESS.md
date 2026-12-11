@@ -51,3 +51,16 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Kept booking read-check-write naive as planned; row-level locking (`SELECT ... FOR UPDATE`) is deferred to Part 5.
   - Updated `docs/SPEC.md` traceability matrix and `CLAUDE.md` checklist.
 - **Checks run:** `uv run pytest --cov=app --cov-report=term-missing` against PostgreSQL 16 (`db-test`) **passed (50/50 tests, 94% total coverage)**; booking/cancel coverage: `api/bookings.py` 100%, `repositories/booking_repository.py` 100%, `schemas/booking.py` 100%, `services/booking_service.py` 98%; `uv run ruff check .` passed; `uv run mypy app tests` passed (50 files).
+
+---
+
+## Part 5 — Concurrency, Idempotency, Rate Limiting, and Operability
+- **Commits:** `d1f6e80`..HEAD (Part 5)
+- **Changes:**
+  - Reproduced naive lost-update race (`35/50` bookings succeeded for `10` seats) in `test_concurrent_bookings_do_not_oversell`.
+  - Fixed booking and cancellation with atomic conditional SQL `UPDATE`s in one transaction, added cancel-vs-cancel and cancel-vs-book concurrency tests, and documented alternatives in [adr/005-concurrency.md](adr/005-concurrency.md).
+  - Added `Idempotency-Key` support (`idempotency_keys` table in migration `0003`, `UNIQUE(user_id, key)`, `409` on payload mismatch, concurrent retry resolution).
+  - Added `InMemoryFixedWindowLimiter` behind `RateLimiterProtocol` on login, register, and book (`429` + `Retry-After`).
+  - Split `/health` (liveness) and `/ready` (DB check), added structured JSON request logging with `X-Request-ID`, and configured SQLAlchemy pool (`10/20`) and `statement_timeout=5000ms`.
+  - Benchmarked 50,000 events in `backend/scripts/benchmark_search.py` and recorded `EXPLAIN ANALYZE` in [perf-notes.md](perf-notes.md) (`18.673 ms` -> `0.575 ms`).
+- **Checks run:** `test_concurrency.py` passed **20/20** consecutive runs; full suite `uv run pytest --cov=app --cov-report=term-missing` **passed (60/60 tests, 95% total coverage)**; `uv run ruff check .` passed; `uv run mypy app tests` passed (57 files).

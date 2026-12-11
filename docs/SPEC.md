@@ -129,7 +129,7 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 
 | Requirement | Test Name(s) |
 | --- | --- |
-| Health check (`GET /health`) | `test_health_returns_ok` |
+| Health check (`GET /health`, `GET /ready`) | `test_health_liveness_returns_ok`, `test_ready_returns_ok_when_db_is_up` |
 | US-1.1 User registration | `test_register_returns_user_without_password_hash`, `test_register_duplicate_email_returns_409`, `test_register_email_is_case_insensitive`, `test_register_invalid_payloads_return_422`, `test_register_ignores_client_supplied_role`, `test_service_register_normalizes_email_and_forces_user_role`, `test_service_register_duplicate_raises_409` |
 | US-1.2 User login & JWT | `test_login_returns_token_and_expiry`, `test_login_wrong_password_and_unknown_email_return_identical_401`, `test_login_malformed_body_returns_422`, `test_create_and_decode_access_token`, `test_service_login_unknown_and_wrong_password_identical_401` |
 | US-1.3 Protected & Admin RBAC | `test_token_errors_return_401_standard_format`, `test_require_user_and_require_admin_guards`, `test_decode_expired_token_raises_401`, `test_decode_tampered_token_raises_401`, `test_seed_admin_creates_admin_when_missing`, `test_seed_admin_is_idempotent` |
@@ -139,6 +139,8 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 | US-2.4 Update event | `test_update_event_success_and_keeping_own_code`, `test_update_event_auth_404_and_duplicate_code_409`, `test_update_past_event_or_moving_to_past_rejected`, `test_event_service_update_and_delete_rules` |
 | US-2.5 Delete event | `test_delete_event_success_and_404`, `test_delete_event_with_bookings_returns_409`, `test_event_service_update_and_delete_rules` |
 | US-2.6 Add seats | `test_add_seats_success_and_with_existing_bookings`, `test_add_seats_requires_admin_and_validates_payload` |
-| US-3.1 Book tickets & concurrency | `test_book_tickets_success_and_price_snapshot`, `test_book_tickets_strict_integer_validation_leaves_seats_unchanged`, `test_book_tickets_capacity_boundaries_and_sold_out`, `test_book_tickets_past_exact_now_unknown_and_unauthenticated` |
+| US-3.1 Book tickets & concurrency | `test_book_tickets_success_and_price_snapshot`, `test_book_tickets_strict_integer_validation_leaves_seats_unchanged`, `test_book_tickets_capacity_boundaries_and_sold_out`, `test_book_tickets_past_exact_now_unknown_and_unauthenticated`, `test_concurrent_bookings_do_not_oversell`, `test_concurrent_cancel_vs_book_preserves_seat_invariant` |
 | US-3.2 View my bookings | `test_my_bookings_isolation_newest_first_and_cancellable_clock` |
-| US-3.3 Cancel booking | `test_cancel_booking_returns_seats_and_rejects_double_cancel`, `test_cancel_booking_owner_only_403_and_404`, `test_cancel_booking_at_or_after_start_time_rejected` |
+| US-3.3 Cancel booking | `test_cancel_booking_returns_seats_and_rejects_double_cancel`, `test_cancel_booking_owner_only_403_and_404`, `test_cancel_booking_at_or_after_start_time_rejected`, `test_concurrent_cancel_same_booking_returns_seats_once` |
+| Idempotency (`Idempotency-Key`) | `test_idempotency_key_returns_original_booking_and_decrements_once`, `test_idempotency_key_scoped_per_user`, `test_idempotency_key_with_different_payload_returns_409`, `test_idempotency_key_concurrent_retries_decrement_once` |
+| Rate limiting (`429 Retry-After`) | `test_rate_limit_on_login_register_and_book_with_frozen_clock` |

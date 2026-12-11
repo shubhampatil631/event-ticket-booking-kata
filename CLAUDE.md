@@ -44,7 +44,7 @@ Plain-language body explaining what was done and what was decided or changed.
 - [x] Part 2: Authentication, JWT guards, central error format, admin seed CLI
 - [x] Part 3: Events CRUD, search, offset pagination, search indexes migration
 - [x] Part 4: Bookings, cancellation, add-seats, price snapshot, strict integer validation
-- [ ] Part 5: Pending
+- [x] Part 5: Concurrency locking, idempotency keys, rate limiting, operability, 50k-row benchmark
 - [ ] Part 6: Pending
 - [ ] Part 7: Pending
 - [ ] Part 8: Pending
