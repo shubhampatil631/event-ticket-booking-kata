@@ -39,7 +39,7 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 - **US-2.2 List Upcoming Events (`GET /api/events` — Protected)**
   - **Acceptance Criteria:**
     - Returns only events where `event_datetime > now()`, ordered by `event_datetime` ascending.
-    - Supports `limit` and `offset` pagination.
+    - Supports `page` ($\ge 1$, default `1`) and `page_size` ($1..100$, default `20`) pagination, returning `{items, page, page_size, total}`.
 
 - **US-2.3 Search Events (`GET /api/events/search` — Protected)**
   - **Acceptance Criteria:**
@@ -48,7 +48,7 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 
 - **US-2.4 Update Event (`PUT /api/events/:id` — Admin only)**
   - **Acceptance Criteria:**
-    - Updates event fields; returns `404 Not Found` if event does not exist.
+    - Supports partial or full updates (omitted fields remain unchanged); returns `404 Not Found` if event does not exist.
     - Rejects duplicate `event_code` (belonging to a different event) with `409 Conflict`.
     - Rejects `seats_available < 0` or `ticket_price < 0` with `422`.
     - Rejects editing an event that has already started, or moving `event_datetime` into the past.
