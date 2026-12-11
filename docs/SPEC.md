@@ -115,11 +115,13 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 8. **Error format:** All error responses use a consistent JSON body:
    ```json
    {
-     "detail": "Human-readable explanation",
-     "code": "MACHINE_READABLE_CODE"
+     "code": "MACHINE_READABLE_CODE",
+     "message": "Human-readable explanation",
+     "details": null,
+     "request_id": "uuid-or-header"
    }
    ```
-   (Validation errors from FastAPI/Pydantic preserve `detail` and include `"code": "VALIDATION_ERROR"` via a custom exception handler.)
+   (Validation errors preserve Pydantic's error list in `details` with `"code": "VALIDATION_ERROR"`.)
 
 ---
 
@@ -128,9 +130,9 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 | Requirement | Test Name(s) |
 | --- | --- |
 | Health check (`GET /health`) | `test_health_returns_ok` |
-| US-1.1 User registration | |
-| US-1.2 User login & JWT | |
-| US-1.3 Protected & Admin RBAC | |
+| US-1.1 User registration | `test_register_returns_user_without_password_hash`, `test_register_duplicate_email_returns_409`, `test_register_email_is_case_insensitive`, `test_register_invalid_payloads_return_422`, `test_register_ignores_client_supplied_role`, `test_service_register_normalizes_email_and_forces_user_role`, `test_service_register_duplicate_raises_409` |
+| US-1.2 User login & JWT | `test_login_returns_token_and_expiry`, `test_login_wrong_password_and_unknown_email_return_identical_401`, `test_login_malformed_body_returns_422`, `test_create_and_decode_access_token`, `test_service_login_unknown_and_wrong_password_identical_401` |
+| US-1.3 Protected & Admin RBAC | `test_token_errors_return_401_standard_format`, `test_require_user_and_require_admin_guards`, `test_decode_expired_token_raises_401`, `test_decode_tampered_token_raises_401`, `test_seed_admin_creates_admin_when_missing`, `test_seed_admin_is_idempotent` |
 | US-2.1 Create event & unique code | |
 | US-2.2 List upcoming events | |
 | US-2.3 Search events | |

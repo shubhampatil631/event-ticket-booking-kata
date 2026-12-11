@@ -46,7 +46,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ## Part checklist
 - [x] Part 0: Context, rules, working style, repo initialization
 - [x] Part 1: Spec, ADRs, backend scaffold, Postgres test harness, /health walking skeleton
-- [ ] Part 2: Pending
+- [x] Part 2: Authentication, JWT guards, central error format, admin seed CLI
 - [ ] Part 3: Pending
 - [ ] Part 4: Pending
 - [ ] Part 5: Pending
