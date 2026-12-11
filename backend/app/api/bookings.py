@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import Clock, get_clock
 from app.core.deps import require_user
+from app.core.rate_limit import limit_book
 from app.db.session import get_db
 from app.models import Booking, User
 from app.repositories.booking_repository import SqlAlchemyBookingRepository
@@ -30,6 +31,7 @@ def _get_booking_service(
     "/events/{event_id}/book",
     response_model=BookingResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_book)],
 )
 def book_tickets(
     event_id: int,

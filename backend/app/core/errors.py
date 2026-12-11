@@ -15,11 +15,13 @@ class AppError(Exception):
         code: str,
         status_code: int = status.HTTP_400_BAD_REQUEST,
         details: Any = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         self.message = message
         self.code = code
         self.status_code = status_code
         self.details = details
+        self.headers = headers
         super().__init__(message)
 
 
@@ -40,8 +42,10 @@ def _error_response(
     code: str,
     message: str,
     details: Any = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     req_id = _get_request_id(request)
+    merged_headers = {"X-Request-ID": req_id, **(headers or {})}
     return JSONResponse(
         status_code=status_code,
         content={
@@ -50,7 +54,7 @@ def _error_response(
             "details": jsonable_encoder(details),
             "request_id": req_id,
         },
-        headers={"X-Request-ID": req_id},
+        headers=merged_headers,
     )
 
 
@@ -73,6 +77,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             code=exc.code,
             message=exc.message,
             details=exc.details,
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

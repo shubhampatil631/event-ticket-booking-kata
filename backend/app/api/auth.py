@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import Clock, get_clock
 from app.core.config import Settings
 from app.core.deps import get_app_settings, get_hasher, require_user
+from app.core.rate_limit import limit_auth
 from app.core.security import PasswordHasher
 from app.db.session import get_db
 from app.models import User
@@ -30,7 +31,12 @@ def _get_auth_service(
     )
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_auth)],
+)
 def register(
     body: RegisterRequest,
     service: Annotated[AuthService, Depends(_get_auth_service)],
@@ -38,7 +44,7 @@ def register(
     return service.register(name=body.name, email=body.email, password=body.password)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(limit_auth)])
 def login(
     body: LoginRequest,
     service: Annotated[AuthService, Depends(_get_auth_service)],
