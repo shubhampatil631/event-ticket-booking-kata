@@ -30,22 +30,25 @@ class BookingService:
                 status_code=status.HTTP_409_CONFLICT,
             )
 
-        if tickets > event.seats_available:
+        ticket_price = self._repo.reserve_seats(event_id=event_id, tickets=tickets)
+        if ticket_price is None:
+            self._repo.rollback()
             raise AppError(
-                message=f"Only {event.seats_available} seats available",
+                message="Not enough seats available",
                 code="INSUFFICIENT_SEATS",
                 status_code=status.HTTP_409_CONFLICT,
             )
 
-        event.seats_available -= tickets
-        total_price = (event.ticket_price * Decimal(tickets)).quantize(Decimal("0.01"))
-        return self._repo.create_booking(
+        total_price = (ticket_price * Decimal(tickets)).quantize(Decimal("0.01"))
+        booking = self._repo.insert_booking(
             user_id=user_id,
-            event=event,
+            event_id=event_id,
             tickets=tickets,
             total_price=total_price,
             booked_at=now,
         )
+        self._repo.commit()
+        return booking
 
     def list_my_bookings(self, *, user_id: int) -> list[tuple[Booking, Event, bool]]:
         now = self._clock.now()
@@ -94,7 +97,17 @@ class BookingService:
                 status_code=status.HTTP_409_CONFLICT,
             )
 
-        booking.status = BookingStatus.CANCELLED
-        event.seats_available += booking.tickets
+        tickets = self._repo.mark_cancelled(booking_id=booking_id)
+        if tickets is None:
+            self._repo.rollback()
+            raise AppError(
+                message="Booking is already cancelled",
+                code="BOOKING_ALREADY_CANCELLED",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+
+        self._repo.release_seats(event_id=booking.event_id, tickets=tickets)
         self._repo.commit()
-        return booking
+        updated = self._repo.get_booking(booking_id)
+        assert updated is not None
+        return updated
