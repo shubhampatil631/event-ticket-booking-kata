@@ -59,4 +59,5 @@ After each part passes its gate:
 git status        # nothing uncommitted should be left
 git log --oneline -5
 git push origin main
+git push kata1 main
 ```
