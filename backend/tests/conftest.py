@@ -26,7 +26,7 @@ def test_settings() -> Settings:
     return Settings(
         database_url=base.test_database_url,
         test_database_url=base.test_database_url,
-        jwt_secret="test-jwt-secret",
+        jwt_secret="test-jwt-secret-at-least-32-bytes-long",
         jwt_algorithm="HS256",
         access_token_expire_minutes=60,
     )

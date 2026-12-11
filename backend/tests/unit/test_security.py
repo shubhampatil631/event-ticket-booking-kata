@@ -32,7 +32,9 @@ def test_create_and_decode_access_token(test_settings: Settings, frozen_clock: F
     assert payload.role == UserRole.ADMIN
 
 
-def test_decode_expired_token_raises_401(test_settings: Settings, frozen_clock: FrozenClock) -> None:
+def test_decode_expired_token_raises_401(
+    test_settings: Settings, frozen_clock: FrozenClock
+) -> None:
     token, _ = create_access_token(
         user_id=1,
         role=UserRole.USER,
@@ -48,7 +50,9 @@ def test_decode_expired_token_raises_401(test_settings: Settings, frozen_clock: 
     assert exc_info.value.code == "UNAUTHORIZED"
 
 
-def test_decode_tampered_token_raises_401(test_settings: Settings, frozen_clock: FrozenClock) -> None:
+def test_decode_tampered_token_raises_401(
+    test_settings: Settings, frozen_clock: FrozenClock
+) -> None:
     token, _ = create_access_token(
         user_id=1,
         role=UserRole.USER,
