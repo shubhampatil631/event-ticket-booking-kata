@@ -1,3 +1,5 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
@@ -42,6 +44,39 @@ def list_events(
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> PaginatedEventsResponse:
     items, total = service.list_upcoming(page=page, page_size=page_size)
+    return PaginatedEventsResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
+
+
+@router.get("/search", response_model=PaginatedEventsResponse)
+def search_events(
+    _user: Annotated[User, Depends(require_user)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Annotated[Decimal | None, Query(ge=Decimal("0"))] = None,
+    max_price: Annotated[Decimal | None, Query(ge=Decimal("0"))] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> PaginatedEventsResponse:
+    items, total = service.search_upcoming(
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+        page=page,
+        page_size=page_size,
+    )
     return PaginatedEventsResponse(
         items=[EventResponse.model_validate(item) for item in items],
         page=page,

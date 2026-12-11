@@ -34,6 +34,20 @@ class EventRepositoryProtocol(Protocol):
         page: int,
         page_size: int,
     ) -> tuple[list[Event], int]: ...
+    def search_upcoming(
+        self,
+        *,
+        now: datetime,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[Event], int]: ...
     def has_bookings(self, event_id: int) -> bool: ...
     def save(self, event: Event) -> Event: ...
     def delete(self, event: Event) -> None: ...
@@ -86,7 +100,38 @@ class SqlAlchemyEventRepository:
         page: int,
         page_size: int,
     ) -> tuple[list[Event], int]:
+        return self.search_upcoming(now=now, page=page, page_size=page_size)
+
+    def search_upcoming(
+        self,
+        *,
+        now: datetime,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[Event], int]:
         base = select(Event).where(Event.event_datetime > now)
+        if name:
+            base = base.where(Event.name.ilike(f"%{name.strip()}%"))
+        if venue:
+            base = base.where(Event.venue.ilike(f"%{venue.strip()}%"))
+        if category:
+            base = base.where(func.lower(Event.category) == category.strip().lower())
+        if date_from is not None:
+            base = base.where(Event.event_datetime >= date_from)
+        if date_to is not None:
+            base = base.where(Event.event_datetime <= date_to)
+        if min_price is not None:
+            base = base.where(Event.ticket_price >= min_price)
+        if max_price is not None:
+            base = base.where(Event.ticket_price <= max_price)
+
         total = self._session.scalar(select(func.count()).select_from(base.subquery())) or 0
         offset = (page - 1) * page_size
         items = list(
