@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.orm import Session
+
+from app.core.clock import Clock, get_clock
+from app.core.deps import require_admin, require_user
+from app.db.session import get_db
+from app.models import Event, User
+from app.repositories.event_repository import SqlAlchemyEventRepository
+from app.schemas.event import (
+    EventCreateRequest,
+    EventResponse,
+    PaginatedEventsResponse,
+)
+from app.services.event_service import EventService
+
+router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+def _get_event_service(
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> EventService:
+    return EventService(events=SqlAlchemyEventRepository(db), clock=clock)
+
+
+@router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
+def create_event(
+    body: EventCreateRequest,
+    _admin: Annotated[User, Depends(require_admin)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+) -> Event:
+    return service.create_event(body)
+
+
+@router.get("", response_model=PaginatedEventsResponse)
+def list_events(
+    _user: Annotated[User, Depends(require_user)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> PaginatedEventsResponse:
+    items, total = service.list_upcoming(page=page, page_size=page_size)
+    return PaginatedEventsResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
