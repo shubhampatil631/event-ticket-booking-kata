@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.health import router as health_router
 from app.core.clock import Clock, get_clock
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
@@ -30,6 +31,7 @@ def create_app(
         allow_headers=["*"],
     )
     register_exception_handlers(app)
+    app.include_router(health_router)
     return app
 
 
