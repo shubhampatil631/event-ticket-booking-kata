@@ -58,6 +58,8 @@ Co-authored-by: Claude <noreply@anthropic.com>
 
 ## End-of-part gate
 After each part passes its gate:
+1. Update `docs/PROGRESS.md` with commits, changes, and verified checks.
+2. Run:
 ```bash
 git status        # nothing uncommitted should be left
 git log --oneline -5

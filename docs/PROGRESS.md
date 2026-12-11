@@ -1,0 +1,31 @@
+# Project Progress & Evaluation Record
+
+Per-part log of changes, decisions, commits, and verified checks.
+
+---
+
+## Part 0 — Context, Rules, and Repo Initialization
+- **Commits:** `ea697e3`, `a2b0db3`
+- **Changes:** Initialized repo with [README.md](file:///d:/agents/event-ticket-booking-kata/README.md), [.gitignore](file:///d:/agents/event-ticket-booking-kata/.gitignore), [CLAUDE.md](file:///d:/agents/event-ticket-booking-kata/CLAUDE.md), and `docs/`.
+
+---
+
+## Part 1 — Specification, ADRs, Backend Scaffold, and `/health`
+- **Commits:** `0fe9b1e`..`ee2e156`
+- **Changes:**
+  - Wrote [docs/SPEC.md](file:///d:/agents/event-ticket-booking-kata/docs/SPEC.md), [docs/adr/001-stack.md](file:///d:/agents/event-ticket-booking-kata/docs/adr/001-stack.md), and [docs/adr/002-layering-and-clock.md](file:///d:/agents/event-ticket-booking-kata/docs/adr/002-layering-and-clock.md).
+  - Scaffolded `backend/` with FastAPI app factory, settings, injected `Clock`, SQLAlchemy 2 models (`User`, `Event`, `Booking` with DB `CHECK` and `UNIQUE` constraints), and Alembic initial migration (`0001`).
+  - Added `docker-compose.yml`, `backend/Dockerfile`, `.env.example`, `Makefile`, `ruff` + `mypy` config, and `.github/workflows/ci.yml`.
+  - Added Postgres test harness (`backend/tests/integration/conftest.py`) and TDD walking skeleton for `GET /health`.
+- **Checks run:** `uv run ruff check .` passed; `uv run mypy app tests` passed (23 files). Integration test `test_health_returns_ok` errored at DB connection because Docker Desktop daemon was not running locally.
+
+---
+
+## Part 2 — Authentication, Roles, and Central Error Handling
+- **Commits:** `bae654e`..`832c12a`
+- **Changes:**
+  - Standardized error JSON (`code`, `message`, `details`, `request_id`) and `X-Request-ID` middleware in `backend/app/core/errors.py`.
+  - Implemented bcrypt `PasswordHasher` (configurable rounds) and clock-aware JWT encode/decode in `backend/app/core/security.py`.
+  - Added `UserRepository`, `AuthService` (with dummy bcrypt check on unknown email), `require_user`/`require_admin` guards, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and `python -m app.seed_admin`.
+  - Added [docs/adr/003-auth-jwt.md](file:///d:/agents/event-ticket-booking-kata/docs/adr/003-auth-jwt.md) and updated traceability in [docs/SPEC.md](file:///d:/agents/event-ticket-booking-kata/docs/SPEC.md).
+- **Checks run:** `uv run pytest tests/unit/ --cov=app --cov-report=term-missing` passed (12/12 unit tests; `errors.py` 95%, `security.py` 98%, `auth_service.py` 93%); `uv run ruff check .` passed; `uv run mypy app tests` passed (36 files). Integration tests in `tests/integration/test_auth.py` await Docker Desktop (`db-test`) to run against PostgreSQL.
