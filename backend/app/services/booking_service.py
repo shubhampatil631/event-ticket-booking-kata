@@ -58,3 +58,43 @@ class BookingService:
             )
             for booking, event in rows
         ]
+
+    def cancel_booking(self, *, user_id: int, booking_id: int) -> Booking:
+        booking = self._repo.get_booking(booking_id)
+        if booking is None:
+            raise AppError(
+                message="Booking not found",
+                code="BOOKING_NOT_FOUND",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        if booking.user_id != user_id:
+            raise AppError(
+                message="You can only cancel your own bookings",
+                code="FORBIDDEN",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+        if booking.status == BookingStatus.CANCELLED:
+            raise AppError(
+                message="Booking is already cancelled",
+                code="BOOKING_ALREADY_CANCELLED",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+
+        event = self._repo.get_event(booking.event_id)
+        if event is None:
+            raise AppError(
+                message="Event not found",
+                code="EVENT_NOT_FOUND",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        if event.event_datetime <= self._clock.now():
+            raise AppError(
+                message="Cannot cancel a booking after the event has started",
+                code="EVENT_ALREADY_STARTED",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+
+        booking.status = BookingStatus.CANCELLED
+        event.seats_available += booking.tickets
+        self._repo.commit()
+        return booking

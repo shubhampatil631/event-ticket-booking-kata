@@ -148,7 +148,7 @@ def test_my_bookings_isolation_newest_first_and_cancellable_clock(
     frozen_clock: FrozenClock,
 ) -> None:
     soon = event_factory(
-        event_code="SOON", event_datetime=frozen_clock.now() + timedelta(hours=2)
+        event_code="SOON", event_datetime=frozen_clock.now() + timedelta(minutes=30)
     )
     later = event_factory(
         event_code="LATER", event_datetime=frozen_clock.now() + timedelta(days=5)
@@ -230,7 +230,7 @@ def test_cancel_booking_at_or_after_start_time_rejected(
     frozen_clock: FrozenClock,
 ) -> None:
     event = event_factory(
-        event_datetime=frozen_clock.now() + timedelta(hours=2), seats_available=10
+        event_datetime=frozen_clock.now() + timedelta(minutes=30), seats_available=10
     )
     booked = client.post(
         f"/api/events/{event.id}/book", json={"tickets": 2}, headers=user_headers

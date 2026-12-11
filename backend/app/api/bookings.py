@@ -64,3 +64,12 @@ def my_bookings(
         )
         for booking, event, cancellable in rows
     ]
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: int,
+    current_user: Annotated[User, Depends(require_user)],
+    service: Annotated[BookingService, Depends(_get_booking_service)],
+) -> Booking:
+    return service.cancel_booking(user_id=current_user.id, booking_id=booking_id)
