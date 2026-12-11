@@ -7,7 +7,7 @@ from app.core.clock import Clock
 from app.core.errors import AppError
 from app.models import Event
 from app.repositories.event_repository import DuplicateEventCodeError, EventRepositoryProtocol
-from app.schemas.event import EventCreateRequest
+from app.schemas.event import EventCreateRequest, EventUpdateRequest
 
 
 class EventService:
@@ -91,6 +91,75 @@ class EventService:
             page=page,
             page_size=page_size,
         )
+
+    def update_event(self, event_id: int, payload: EventUpdateRequest) -> Event:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise AppError(
+                message="Event not found",
+                code="EVENT_NOT_FOUND",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        now = self._clock.now()
+        if event.event_datetime <= now:
+            raise AppError(
+                message="Cannot edit an event that has already started",
+                code="EVENT_ALREADY_STARTED",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+        if payload.event_datetime is not None and payload.event_datetime <= now:
+            raise AppError(
+                message="Event date and time must be in the future",
+                code="VALIDATION_ERROR",
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            )
+        if payload.event_code is not None:
+            new_code = payload.event_code.strip()
+            existing = self._events.get_by_code(new_code)
+            if existing is not None and existing.id != event.id:
+                raise AppError(
+                    message=f"Event code '{new_code}' already exists",
+                    code="EVENT_CODE_EXISTS",
+                    status_code=status.HTTP_409_CONFLICT,
+                )
+            event.event_code = new_code
+        if payload.name is not None:
+            event.name = payload.name.strip()
+        if payload.venue is not None:
+            event.venue = payload.venue.strip()
+        if payload.category is not None:
+            event.category = payload.category.value
+        if payload.event_datetime is not None:
+            event.event_datetime = payload.event_datetime
+        if payload.ticket_price is not None:
+            event.ticket_price = payload.ticket_price
+        if payload.seats_available is not None:
+            event.seats_available = payload.seats_available
+
+        try:
+            return self._events.save(event)
+        except DuplicateEventCodeError as exc:
+            raise AppError(
+                message=f"Event code '{event.event_code}' already exists",
+                code="EVENT_CODE_EXISTS",
+                status_code=status.HTTP_409_CONFLICT,
+            ) from exc
+
+    def delete_event(self, event_id: int) -> None:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise AppError(
+                message="Event not found",
+                code="EVENT_NOT_FOUND",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        if self._events.has_bookings(event_id):
+            raise AppError(
+                message="Cannot delete an event with existing bookings",
+                code="EVENT_HAS_BOOKINGS",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+        self._events.delete(event)
 
 
 def _to_utc(dt: datetime | None) -> datetime | None:

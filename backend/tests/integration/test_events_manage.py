@@ -38,8 +38,10 @@ def test_update_event_auth_404_and_duplicate_code_409(
     e1 = event_factory(event_code="CODE-1")
     event_factory(event_code="CODE-2")
 
-    assert client.put(f"/api/events/{e1.id}", json={"name": "X"}, headers=user_headers).status_code == 403
-    assert client.put("/api/events/99999", json={"name": "X"}, headers=admin_headers).status_code == 404
+    forbidden = client.put(f"/api/events/{e1.id}", json={"name": "X"}, headers=user_headers)
+    assert forbidden.status_code == 403
+    missing = client.put("/api/events/99999", json={"name": "X"}, headers=admin_headers)
+    assert missing.status_code == 404
 
     dup = client.put(
         f"/api/events/{e1.id}",

@@ -13,6 +13,7 @@ from app.repositories.event_repository import SqlAlchemyEventRepository
 from app.schemas.event import (
     EventCreateRequest,
     EventResponse,
+    EventUpdateRequest,
     PaginatedEventsResponse,
 )
 from app.services.event_service import EventService
@@ -83,3 +84,22 @@ def search_events(
         page_size=page_size,
         total=total,
     )
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: int,
+    body: EventUpdateRequest,
+    _admin: Annotated[User, Depends(require_admin)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+) -> Event:
+    return service.update_event(event_id, body)
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    _admin: Annotated[User, Depends(require_admin)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+) -> None:
+    service.delete_event(event_id)
