@@ -39,4 +39,4 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Added `EventCategory` (`concert`, `conference`, `sports`, `theatre`), UTC normalization validator, `EventRepository`, `EventService`, and `/api/events` endpoints (`POST`, `GET`, `GET /search`, `PUT /:id`, `DELETE /:id`).
   - Added Alembic migration `0002_event_search_indexes.py` (`ix_events_ticket_price`, `ix_events_datetime_price`).
   - Added integration tests (`test_events.py`, `test_events_search.py`, `test_events_manage.py`) and `EventService` unit tests (`test_event_service.py`).
-- **Checks run:** `uv run pytest tests/unit/` passed (14/14 unit tests); `uv run ruff check .` passed; `uv run mypy app tests` passed (44 files). Integration tests await `postgres:16-alpine` image pull / `db-test` startup.
+- **Checks run:** `uv run pytest --cov=app --cov-report=term-missing` against live PostgreSQL 16 (`db-test`) **passed (40/40 tests, 93% total coverage)**; `uv run ruff check .` passed; `uv run mypy app tests` passed (44 files). Fixed a real `Decimal` JSON serialization bug in `app/core/errors.py` caught by `test_create_event_validation_errors_return_422` when running against Postgres.
