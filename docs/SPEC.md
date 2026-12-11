@@ -138,7 +138,7 @@ A full-stack Event Ticket Booking System built for the Incubyte Software Craftsp
 | US-2.3 Search events | `test_search_events_filters_individually_and_combined`, `test_search_events_empty_results_return_200`, `test_search_events_invalid_ranges_return_422` |
 | US-2.4 Update event | `test_update_event_success_and_keeping_own_code`, `test_update_event_auth_404_and_duplicate_code_409`, `test_update_past_event_or_moving_to_past_rejected`, `test_event_service_update_and_delete_rules` |
 | US-2.5 Delete event | `test_delete_event_success_and_404`, `test_delete_event_with_bookings_returns_409`, `test_event_service_update_and_delete_rules` |
-| US-2.6 Add seats | |
-| US-3.1 Book tickets & concurrency | |
-| US-3.2 View my bookings | |
-| US-3.3 Cancel booking | |
+| US-2.6 Add seats | `test_add_seats_success_and_with_existing_bookings`, `test_add_seats_requires_admin_and_validates_payload` |
+| US-3.1 Book tickets & concurrency | `test_book_tickets_success_and_price_snapshot`, `test_book_tickets_strict_integer_validation_leaves_seats_unchanged`, `test_book_tickets_capacity_boundaries_and_sold_out`, `test_book_tickets_past_exact_now_unknown_and_unauthenticated` |
+| US-3.2 View my bookings | `test_my_bookings_isolation_newest_first_and_cancellable_clock` |
+| US-3.3 Cancel booking | `test_cancel_booking_returns_seats_and_rejects_double_cancel`, `test_cancel_booking_owner_only_403_and_404`, `test_cancel_booking_at_or_after_start_time_rejected` |

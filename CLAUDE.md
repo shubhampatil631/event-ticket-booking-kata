@@ -48,7 +48,7 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - [x] Part 1: Spec, ADRs, backend scaffold, Postgres test harness, /health walking skeleton
 - [x] Part 2: Authentication, JWT guards, central error format, admin seed CLI
 - [x] Part 3: Events CRUD, search, offset pagination, search indexes migration
-- [ ] Part 4: Pending
+- [x] Part 4: Bookings, cancellation, add-seats, price snapshot, strict integer validation
 - [ ] Part 5: Pending
 - [ ] Part 6: Pending
 - [ ] Part 7: Pending

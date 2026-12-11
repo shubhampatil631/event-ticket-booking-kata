@@ -40,3 +40,14 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Added Alembic migration `0002_event_search_indexes.py` (`ix_events_ticket_price`, `ix_events_datetime_price`).
   - Added integration tests (`test_events.py`, `test_events_search.py`, `test_events_manage.py`) and `EventService` unit tests (`test_event_service.py`).
 - **Checks run:** `uv run pytest --cov=app --cov-report=term-missing` against live PostgreSQL 16 (`db-test`) **passed (40/40 tests, 93% total coverage)**; `uv run ruff check .` passed; `uv run mypy app tests` passed (44 files). Fixed a real `Decimal` JSON serialization bug in `app/core/errors.py` caught by `test_create_event_validation_errors_return_422` when running against Postgres.
+
+---
+
+## Part 4 — Bookings, Cancellation, and Add-Seats
+- **Commits:** `16d3326`..HEAD (Part 4)
+- **Changes:**
+  - Added `StrictInt` validation for `seats` (`>= 1`) and `tickets` (`>= 1`), rejecting `0`, negatives, floats, numeric strings, booleans, and `null`.
+  - Implemented `POST /api/events/:id/add-seats` (admin only), `POST /api/events/:id/book` (price snapshot at booking time, `booked_at` from `Clock`, past/exact-start/sold-out guards), `GET /api/bookings/me` (user-isolated, newest-first, server-computed `cancellable`), and `POST /api/bookings/:id/cancel` (owner-only 403/404, double-cancel 409, pre-start guard, seat return).
+  - Kept booking read-check-write naive as planned; row-level locking (`SELECT ... FOR UPDATE`) is deferred to Part 5.
+  - Updated `docs/SPEC.md` traceability matrix and `CLAUDE.md` checklist.
+- **Checks run:** `uv run pytest --cov=app --cov-report=term-missing` against PostgreSQL 16 (`db-test`) **passed (50/50 tests, 94% total coverage)**; booking/cancel coverage: `api/bookings.py` 100%, `repositories/booking_repository.py` 100%, `schemas/booking.py` 100%, `services/booking_service.py` 98%; `uv run ruff check .` passed; `uv run mypy app tests` passed (50 files).
