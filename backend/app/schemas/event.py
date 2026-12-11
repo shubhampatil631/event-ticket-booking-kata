@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 
 class EventCategory(StrEnum):
@@ -79,6 +79,10 @@ class EventResponse(BaseModel):
     seats_available: int
     created_at: datetime
     updated_at: datetime
+
+
+class AddSeatsRequest(BaseModel):
+    seats: StrictInt = Field(ge=1)
 
 
 class PaginatedEventsResponse(BaseModel):

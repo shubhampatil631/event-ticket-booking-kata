@@ -161,6 +161,17 @@ class EventService:
             )
         self._events.delete(event)
 
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise AppError(
+                message="Event not found",
+                code="EVENT_NOT_FOUND",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        event.seats_available += seats
+        return self._events.save(event)
+
 
 def _to_utc(dt: datetime | None) -> datetime | None:
     if dt is None:

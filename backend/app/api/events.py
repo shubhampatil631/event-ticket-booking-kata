@@ -11,6 +11,7 @@ from app.db.session import get_db
 from app.models import Event, User
 from app.repositories.event_repository import SqlAlchemyEventRepository
 from app.schemas.event import (
+    AddSeatsRequest,
     EventCreateRequest,
     EventResponse,
     EventUpdateRequest,
@@ -103,3 +104,13 @@ def delete_event(
     service: Annotated[EventService, Depends(_get_event_service)],
 ) -> None:
     service.delete_event(event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    body: AddSeatsRequest,
+    _admin: Annotated[User, Depends(require_admin)],
+    service: Annotated[EventService, Depends(_get_event_service)],
+) -> Event:
+    return service.add_seats(event_id, body.seats)
