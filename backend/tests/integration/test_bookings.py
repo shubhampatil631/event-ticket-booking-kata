@@ -138,3 +138,105 @@ def test_book_tickets_past_exact_now_unknown_and_unauthenticated(
     )
     assert now_resp.status_code == 409
     assert now_resp.json()["code"] == "EVENT_ALREADY_STARTED"
+
+
+def test_my_bookings_isolation_newest_first_and_cancellable_clock(
+    client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+    event_factory: Callable[..., Event],
+    frozen_clock: FrozenClock,
+) -> None:
+    soon = event_factory(
+        event_code="SOON", event_datetime=frozen_clock.now() + timedelta(hours=2)
+    )
+    later = event_factory(
+        event_code="LATER", event_datetime=frozen_clock.now() + timedelta(days=5)
+    )
+
+    b1 = client.post(f"/api/events/{soon.id}/book", json={"tickets": 1}, headers=user_headers)
+    assert b1.status_code == 201
+    frozen_clock.advance(minutes=5)
+    b2 = client.post(f"/api/events/{later.id}/book", json={"tickets": 2}, headers=user_headers)
+    assert b2.status_code == 201
+    # Admin's booking must not appear in normal user's /bookings/me
+    assert client.post(
+        f"/api/events/{later.id}/book", json={"tickets": 1}, headers=admin_headers
+    ).status_code == 201
+
+    mine = client.get("/api/bookings/me", headers=user_headers)
+    assert mine.status_code == 200
+    items = mine.json()
+    assert [b["id"] for b in items] == [b2.json()["id"], b1.json()["id"]]
+    assert all(b["cancellable"] is True for b in items)
+    assert items[0]["event"]["event_code"] == "LATER"
+
+    # Advance clock to exact start time of `soon`: `soon` becomes non-cancellable
+    frozen_clock.set(soon.event_datetime)
+    after = client.get("/api/bookings/me", headers=user_headers).json()
+    by_id = {b["id"]: b for b in after}
+    assert by_id[b1.json()["id"]]["cancellable"] is False
+    assert by_id[b2.json()["id"]]["cancellable"] is True
+
+
+def test_cancel_booking_returns_seats_and_rejects_double_cancel(
+    client: TestClient,
+    user_headers: dict[str, str],
+    event_factory: Callable[..., Event],
+    db_session: Session,
+) -> None:
+    event = event_factory(seats_available=10)
+    booked = client.post(
+        f"/api/events/{event.id}/book", json={"tickets": 3}, headers=user_headers
+    ).json()
+
+    cancelled = client.post(f"/api/bookings/{booked['id']}/cancel", headers=user_headers)
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "cancelled"
+
+    db_session.expire_all()
+    refreshed = db_session.get(Event, event.id)
+    assert refreshed is not None and refreshed.seats_available == 10
+
+    twice = client.post(f"/api/bookings/{booked['id']}/cancel", headers=user_headers)
+    assert twice.status_code == 409
+    assert twice.json()["code"] == "BOOKING_ALREADY_CANCELLED"
+    db_session.expire_all()
+    refreshed = db_session.get(Event, event.id)
+    assert refreshed is not None and refreshed.seats_available == 10
+
+
+def test_cancel_booking_owner_only_403_and_404(
+    client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+    event_factory: Callable[..., Event],
+) -> None:
+    event = event_factory(seats_available=10)
+    booked = client.post(
+        f"/api/events/{event.id}/book", json={"tickets": 2}, headers=user_headers
+    ).json()
+
+    assert client.post("/api/bookings/99999/cancel", headers=user_headers).status_code == 404
+    forbidden = client.post(f"/api/bookings/{booked['id']}/cancel", headers=admin_headers)
+    assert forbidden.status_code == 403
+    assert forbidden.json()["code"] == "FORBIDDEN"
+
+
+def test_cancel_booking_at_or_after_start_time_rejected(
+    client: TestClient,
+    user_headers: dict[str, str],
+    event_factory: Callable[..., Event],
+    frozen_clock: FrozenClock,
+) -> None:
+    event = event_factory(
+        event_datetime=frozen_clock.now() + timedelta(hours=2), seats_available=10
+    )
+    booked = client.post(
+        f"/api/events/{event.id}/book", json={"tickets": 2}, headers=user_headers
+    ).json()
+
+    frozen_clock.set(event.event_datetime)
+    resp = client.post(f"/api/bookings/{booked['id']}/cancel", headers=user_headers)
+    assert resp.status_code == 409
+    assert resp.json()["code"] == "EVENT_ALREADY_STARTED"
