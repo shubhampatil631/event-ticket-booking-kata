@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app.core.config import Settings, get_settings
+from app.core.security import PasswordHasher
 from app.db.session import create_db_engine, create_session_factory
 from app.main import create_app
 from app.models import Event, User, UserRole
@@ -59,7 +60,11 @@ def db_session(db_engine: Engine) -> Generator[Session, None, None]:
 
 @pytest.fixture
 def client(test_settings: Settings, frozen_clock: FrozenClock) -> Generator[TestClient, None, None]:
-    app = create_app(settings=test_settings, clock=frozen_clock)
+    app = create_app(
+        settings=test_settings,
+        clock=frozen_clock,
+        password_hasher=PasswordHasher(rounds=4),
+    )
     with TestClient(app) as test_client:
         yield test_client
 

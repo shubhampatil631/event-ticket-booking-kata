@@ -1,6 +1,7 @@
 from collections.abc import Callable
+from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.deps import require_admin, require_user
@@ -166,14 +167,14 @@ def test_require_user_and_require_admin_guards(
     probe = APIRouter()
 
     @probe.get("/_test/admin-only")
-    def admin_only(admin: User = Depends(require_admin)) -> dict[str, str]:
+    def admin_only(admin: Annotated[User, Depends(require_admin)]) -> dict[str, str]:
         return {"role": admin.role.value}
 
     @probe.get("/_test/user-only")
-    def user_only(user: User = Depends(require_user)) -> dict[str, str]:
+    def user_only(user: Annotated[User, Depends(require_user)]) -> dict[str, str]:
         return {"role": user.role.value}
 
-    client.app.include_router(probe)  # type: ignore[union-attr]
+    cast(FastAPI, client.app).include_router(probe)
 
     assert client.get("/_test/user-only", headers=user_headers).status_code == 200
     assert client.get("/_test/user-only", headers=admin_headers).status_code == 200
