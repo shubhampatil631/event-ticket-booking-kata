@@ -55,3 +55,11 @@ Co-authored-by: Claude <noreply@anthropic.com>
 - [ ] Part 8: Pending
 - [ ] Part 9: Pending
 - [ ] Part 10: Pending
+
+## End-of-part gate
+After each part passes its gate:
+```bash
+git status        # nothing uncommitted should be left
+git log --oneline -5
+git push origin main
+```
