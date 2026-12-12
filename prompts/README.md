@@ -1,7 +1,7 @@
 # Prompt Transcripts
 
-Raw, unedited session exports used during this assessment.
+Raw, unedited session export used during this assessment.
 
-| File | Tool | Notes |
+| File | Tool | Scope |
 | --- | --- | --- |
-| *(copy raw session export here)* | Gemini | Unedited transcript |
+| [session-01.jsonl](session-01.jsonl) | Gemini | Full build: spec, backend TDD, concurrency, frontend SPA, Playwright E2E, and documentation |

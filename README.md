@@ -202,8 +202,7 @@ I used **Gemini** as a pair-programming assistant while building this project, w
 - Advancing `FrozenClock` by 2 hours in `test_my_bookings_isolation_newest_first_and_cancellable_clock` unintentionally expired the test's 60-minute JWT mid-test (`0952ec2` -> `690faa3`).
 - Vitest initially picked up Playwright's `e2e/smoke.spec.ts` until `vite.config.ts` scoped Vitest to `src/test/**/*.test.{ts,tsx}` (`641b408`).
 
-**[ADD MY OWN WORDS HERE]**
-> *(Write 3–4 sentences in your own words before submission.)*
+Working in small Red-Green parts with a written spec and ADRs kept the assistant focused and made every diff easy to review line by line. Running real PostgreSQL, `mypy --strict`, `ruff`, and Playwright after each change mattered most—automated checks caught the `Decimal` 422 crash, the PyJWT clock mismatch, and the naive oversell race before anything shipped. Next time I would start Docker and capture live E2E screenshots earlier in the frontend phase rather than at the end.
 
 ---
 
