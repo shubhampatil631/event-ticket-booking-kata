@@ -47,7 +47,7 @@ Plain-language body explaining what was done and what was decided or changed.
 - [x] Part 5: Concurrency locking, idempotency keys, rate limiting, operability, 50k-row benchmark
 - [x] Part 6: Frontend Part A (auth pages, events dashboard, URL search, booking modal)
 - [x] Part 7: Frontend Part B (My Bookings, Admin Console, 404, 401 handling, Playwright E2E)
-- [ ] Part 8: Pending
+- [x] Part 8: Documentation (README, SCALING.md, ADR review, SPEC traceability)
 - [ ] Part 9: Pending
 - [ ] Part 10: Pending
 

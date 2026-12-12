@@ -86,3 +86,13 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Added `NotFoundPage` (404), session-expired toast on `401`, and responsive layout/table.
   - Added component tests in `MyBookingsAndAdmin.test.tsx` and Playwright E2E smoke + screenshot capture suite in `frontend/e2e/smoke.spec.ts`.
 - **Checks run:** `npm test` **passed (11/11 tests across 4 files)**; `npm run typecheck` passed; `npm run lint` passed; `npm run build` passed. Playwright live E2E + screenshot capture into `docs/screenshots/` awaits Docker Desktop (`docker-compose` stack) running.
+
+---
+
+## Part 8 — Documentation
+- **Commits:** `d06ac40`..HEAD (Part 8)
+- **Changes:**
+  - Aligned `docs/adr/001-stack.md` with atomic conditional `UPDATE`s and added `docs/adr/007-rate-limiting-and-error-format.md`.
+  - Wrote `docs/SCALING.md` covering 10x/100x scaling triggers, trade-offs, and Mermaid diagrams.
+  - Wrote full `README.md` with architecture, ADRs, problems encountered, API reference, git history guide, real test report, scaling summary, and honest "My AI Usage" section (with `[ADD MY OWN WORDS HERE]` placeholder).
+- **Checks run:** Backend `pytest tests/unit/` (**15 passed**), `ruff check .` (clean), `mypy app tests scripts` (clean, 58 files); Frontend `npm test` (**11 passed**), `npm run typecheck` (clean), `npm run lint` (clean). Postgres integration & Playwright E2E not re-run in Part 8 (Docker Desktop stopped).
