@@ -47,6 +47,21 @@ export interface BookingResponse {
   status: "confirmed" | "cancelled";
 }
 
+export interface BookingEventSummary {
+  id: number;
+  event_code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  event_datetime: string;
+  ticket_price: string;
+}
+
+export interface MyBookingItem extends BookingResponse {
+  event: BookingEventSummary;
+  cancellable: boolean;
+}
+
 export interface ApiErrorBody {
   code: string;
   message: string;
