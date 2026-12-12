@@ -96,3 +96,12 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Wrote `docs/SCALING.md` covering 10x/100x scaling triggers, trade-offs, and Mermaid diagrams.
   - Wrote full `README.md` with architecture, ADRs, problems encountered, API reference, git history guide, real test report, scaling summary, and honest "My AI Usage" section (with `[ADD MY OWN WORDS HERE]` placeholder).
 - **Checks run:** Backend `pytest tests/unit/` (**15 passed**), `ruff check .` (clean), `mypy app tests scripts` (clean, 58 files); Frontend `npm test` (**11 passed**), `npm run typecheck` (clean), `npm run lint` (clean). Postgres integration & Playwright E2E not re-run in Part 8 (Docker Desktop stopped).
+
+---
+
+## Part 9 — Final Audit & Submission Prep
+- **Changes:**
+  - Fixed ESM `__dirname` and strict button locator in `frontend/e2e/smoke.spec.ts` and executed `npm run test:e2e` against live FastAPI + PostgreSQL 16 + Vite (**2 passed in 10.7s**).
+  - Captured 7 real screenshots in `docs/screenshots/` (`01-login.png` .. `07-mobile-375px.png`) and updated `README.md` with hero/gallery screenshots and verified test numbers.
+  - Added `prompts/README.md` and created `../INTERVIEW_PREP.md` outside the repo.
+- **Checks run:** `pytest` **60/60** (95% coverage), `ruff` clean, `mypy` clean (58 files), `npm test` **11/11**, `tsc` & `eslint` clean, `npm run test:e2e` **2/2**. Clean-room clone check executed on `D:\agents\clean-room-test`.

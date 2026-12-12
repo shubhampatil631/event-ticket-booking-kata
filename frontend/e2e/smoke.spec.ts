@@ -1,63 +1,10 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SCREENSHOTS_DIR = path.resolve(__dirname, "../../docs/screenshots");
+const SCREENSHOTS_DIR = fileURLToPath(new URL("../../docs/screenshots", import.meta.url));
 
-test("user journey: register, login, search, book 2 tickets, cancel in My Bookings", async ({
-  page,
-}) => {
-  const uniqueEmail = `e2e-${Date.now()}@example.com`;
-
-  await page.goto("/register");
-  await page.getByLabel("Full name").fill("E2E User");
-  await page.getByLabel("Email").fill(uniqueEmail);
-  await page.getByLabel("Password").fill("password123");
-  await page.getByRole("button", { name: /create account/i }).click();
-
-  await expect(page).toHaveURL(/\/login/);
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "01-login.png"), fullPage: true });
-
-  await page.getByLabel("Email").fill(uniqueEmail);
-  await page.getByLabel("Password").fill("password123");
-  await page.getByRole("button", { name: /sign in/i }).click();
-
-  await expect(page).toHaveURL(/\/$/);
-  await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "02-events-list.png"), fullPage: true });
-
-  // Search filter
-  await page.getByLabel(/search name/i).fill("a");
-  await page.waitForTimeout(450);
-  await page.screenshot({
-    path: path.join(SCREENSHOTS_DIR, "03-search-results.png"),
-    fullPage: true,
-  });
-  await page.getByRole("button", { name: /reset filters/i }).click();
-
-  // Mobile 375px view
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.screenshot({
-    path: path.join(SCREENSHOTS_DIR, "07-mobile-375px.png"),
-    fullPage: true,
-  });
-  await page.setViewportSize({ width: 1280, height: 800 });
-
-  // Book 2 tickets on first available event
-  await page.getByRole("button", { name: /book tickets/i }).first().click();
-  await page.getByRole("button", { name: /increase ticket count/i }).click();
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "04-booking-modal.png") });
-  await page.getByRole("button", { name: /confirm booking/i }).click();
-
-  // Go to My Bookings and cancel
-  await page.getByRole("link", { name: /my bookings/i }).click();
-  await expect(page).toHaveURL(/\/bookings/);
-  await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "05-my-bookings.png"), fullPage: true });
-
-  await page.getByRole("button", { name: /cancel booking/i }).first().click();
-  await page.getByRole("button", { name: /confirm cancel/i }).click();
-  await expect(page.getByText(/cancelled/i).first()).toBeVisible();
-});
+test.describe.configure({ mode: "serial" });
 
 test("admin journey: create event and add seats", async ({ page }) => {
   const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "admin@example.com";
@@ -87,6 +34,59 @@ test("admin journey: create event and add seats", async ({ page }) => {
   const row = page.locator("tr", { hasText: code });
   await row.getByRole("button", { name: /add seats/i }).click();
   await page.getByLabel(/seats to add/i).fill("10");
-  await page.getByRole("button", { name: /^add seats$/i }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^add seats$/i }).click();
   await expect(row.getByText("50")).toBeVisible();
+});
+
+test("user journey: register, login, search, book 2 tickets, cancel in My Bookings", async ({
+  page,
+}) => {
+  const uniqueEmail = `e2e-${Date.now()}@example.com`;
+
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("E2E User");
+  await page.getByLabel("Email").fill(uniqueEmail);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: /create account/i }).click();
+
+  await expect(page).toHaveURL(/\/login/);
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "01-login.png"), fullPage: true });
+
+  await page.getByLabel("Email").fill(uniqueEmail);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: /sign in/i }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await page.waitForLoadState("networkidle");
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "02-events-list.png"), fullPage: true });
+
+  await page.getByLabel(/search name/i).fill("Playwright");
+  await page.waitForTimeout(450);
+  await page.screenshot({
+    path: path.join(SCREENSHOTS_DIR, "03-search-results.png"),
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: /reset filters/i }).click();
+  await page.waitForTimeout(450);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: path.join(SCREENSHOTS_DIR, "07-mobile-375px.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await page.getByRole("button", { name: /book tickets/i }).first().click();
+  await page.getByRole("button", { name: /increase ticket count/i }).click();
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "04-booking-modal.png") });
+  await page.getByRole("button", { name: /confirm booking/i }).click();
+
+  await page.getByRole("link", { name: /my bookings/i }).click();
+  await expect(page).toHaveURL(/\/bookings/);
+  await page.waitForLoadState("networkidle");
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "05-my-bookings.png"), fullPage: true });
+
+  await page.getByRole("button", { name: /cancel booking/i }).first().click();
+  await page.getByRole("button", { name: /confirm cancel/i }).click();
+  await expect(page.getByText(/cancelled/i).first()).toBeVisible();
 });

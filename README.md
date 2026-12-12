@@ -2,7 +2,9 @@
 
 A full-stack Event Ticket Booking System built for the Incubyte Software Craftsperson assessment using strict Test-Driven Development, FastAPI, PostgreSQL 16, and React + TypeScript. It enforces atomic seat inventory under concurrent load, idempotent booking retries, and role-based event management.
 
-> **Screenshots & Live Demo:** Playwright E2E screenshot capture (`docs/screenshots/`) has not been executed yet because Docker Desktop was not running in this environment. No live deployment URL is configured yet.
+> **Live Demo:** Local stack verified via Docker Compose, FastAPI, PostgreSQL 16, and Playwright E2E.
+
+![Stagepass Upcoming Events Dashboard](docs/screenshots/02-events-list.png)
 
 ---
 
@@ -124,13 +126,13 @@ Every backend feature and frontend flow was developed Red -> Green:
 
 | Suite | Command | Last Verified Result |
 | --- | --- | --- |
-| Backend unit tests | `cd backend && uv run pytest tests/unit/` | **15 passed** (run in Part 8) |
-| Backend lint & types | `cd backend && uv run ruff check . && uv run mypy app tests scripts` | **0 errors** across 58 files (run in Part 8) |
-| Backend full suite (Postgres 16) | `docker compose up -d db-test --wait && cd backend && uv run pytest --cov=app --cov-report=term-missing` | **60 passed, 95% coverage** (run at commit `2531653` in Part 5; not re-run in Part 8 because Docker Desktop is stopped) |
-| Concurrency stress loop | `cd backend && 1..20 \| % { uv run pytest tests/integration/test_concurrency.py -q }` | **20/20 runs passed** (run in Part 5) |
-| Frontend unit/component tests | `cd frontend && npm test` | **11 passed across 4 files** (run in Part 8) |
-| Frontend typecheck & lint | `cd frontend && npm run typecheck && npm run lint` | **0 errors** (run in Part 8) |
-| Playwright E2E smoke | `cd frontend && npm run test:e2e` | **Not yet run** (awaiting Docker Desktop stack) |
+| Backend unit tests | `cd backend && uv run pytest tests/unit/` | **15 passed** |
+| Backend lint & types | `cd backend && uv run ruff check . && uv run mypy app tests scripts` | **0 errors** across 58 files |
+| Backend full suite (Postgres 16) | `docker compose up -d db-test --wait && cd backend && uv run pytest --cov=app --cov-report=term-missing` | **60 passed, 95% coverage** |
+| Concurrency stress loop | `cd backend && 1..20 \| % { uv run pytest tests/integration/test_concurrency.py -q }` | **20/20 runs passed** |
+| Frontend unit/component tests | `cd frontend && npm test` | **11 passed across 4 files** |
+| Frontend typecheck & lint | `cd frontend && npm run typecheck && npm run lint` | **0 errors** |
+| Playwright E2E smoke | `cd frontend && npm run test:e2e` | **2 passed (10.7s)** against live FastAPI + Postgres 16 + Vite |
 
 ---
 
@@ -181,7 +183,7 @@ At 10x, I would add a PostgreSQL read replica for event browsing/search and move
 - **Token storage:** JWTs are stored in `localStorage` (documented XSS trade-off in [ADR-006](docs/adr/006-spa-token-storage.md)).
 - **Admin bootstrap:** `POST /api/auth/register` ignores any client-supplied `role`; admins are seeded only via `python -m app.seed_admin`.
 - **Rate limiter scope:** `InMemoryFixedWindowLimiter` is per-process and resets on restart.
-- **Known gaps:** Playwright E2E and `docs/screenshots/` capture still need to be run once Docker Desktop is started locally.
+- **Known gaps:** No live cloud deployment URL is configured; `prompts/` raw transcript files must be copied in by hand before final bundle/submission.
 
 ---
 
@@ -207,11 +209,12 @@ I used **Antigravity (Gemini)** as a pair-programming partner across all parts, 
 
 ## Screenshots
 
-Screenshots will be placed in [docs/screenshots/](docs/screenshots/) once `cd frontend && npm run test:e2e` runs against the live `docker compose` stack:
-- `01-login.png` — Sign-in form
-- `02-events-list.png` — Upcoming events dashboard
-- `03-search-results.png` — Filtered search results
-- `04-booking-modal.png` — Ticket quantity stepper modal
-- `05-my-bookings.png` — My Bookings list with Cancel action
-- `06-admin-panel.png` — Admin Console table
-- `07-mobile-375px.png` — Responsive 375px mobile view
+Real screenshots captured via Playwright (`npm run test:e2e`) against the live local stack:
+
+- **Sign-in:** ![Sign-in](docs/screenshots/01-login.png)
+- **Upcoming Events:** ![Upcoming Events](docs/screenshots/02-events-list.png)
+- **Search Results:** ![Search Results](docs/screenshots/03-search-results.png)
+- **Booking Modal:** ![Booking Modal](docs/screenshots/04-booking-modal.png)
+- **My Bookings:** ![My Bookings](docs/screenshots/05-my-bookings.png)
+- **Admin Console:** ![Admin Console](docs/screenshots/06-admin-panel.png)
+- **Mobile (375px):** ![Mobile 375px](docs/screenshots/07-mobile-375px.png)

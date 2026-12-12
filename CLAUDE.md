@@ -48,7 +48,7 @@ Plain-language body explaining what was done and what was decided or changed.
 - [x] Part 6: Frontend Part A (auth pages, events dashboard, URL search, booking modal)
 - [x] Part 7: Frontend Part B (My Bookings, Admin Console, 404, 401 handling, Playwright E2E)
 - [x] Part 8: Documentation (README, SCALING.md, ADR review, SPEC traceability)
-- [ ] Part 9: Pending
+- [x] Part 9: Final audit, Playwright E2E + screenshots, prompts/README.md, INTERVIEW_PREP.md
 - [ ] Part 10: Pending
 
 ## End-of-part gate
