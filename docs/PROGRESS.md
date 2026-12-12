@@ -75,3 +75,14 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Added typed `apiFetch` client (`Authorization: Bearer`, `{code, message, details, request_id}` error parsing, `401` auto-logout), `AuthContext`, `ToastContext`, `ProtectedRoute`, and shared UI primitives (`Button`, `Input`, `Modal`, `Badge`, `Skeleton`, `EmptyState`).
   - Implemented `LoginPage`, `RegisterPage`, `EventsPage` (pagination, skeletons, empty/error states), `SearchBar` (debounced, URL-synced, reset), `EventCard` (local date, low-stock hint, sold-out/started disabled states), and `BookModal` (quantity stepper, live total, `Idempotency-Key` per attempt).
 - **Checks run:** `npm test` **passed (8/8 tests across 3 files)**; `npm run typecheck` passed; `npm run lint` passed; `npm run build` passed. Live `docker-compose` run awaits Docker Desktop daemon startup.
+
+---
+
+## Part 7 — Frontend Part B (My Bookings, Admin Console, Polish, Playwright E2E)
+- **Commits:** `cfcaaf1`..HEAD (Part 7)
+- **Changes:**
+  - Implemented `MyBookingsPage` (server-driven `cancellable` flag, confirm cancel dialog, muted cancelled cards, empty state with link to `/`).
+  - Implemented `AdminPage`, `EventFormModal` (validation + duplicate-code `409` display), `AddSeatsModal`, and delete confirmation explaining booking-history protection.
+  - Added `NotFoundPage` (404), session-expired toast on `401`, and responsive layout/table.
+  - Added component tests in `MyBookingsAndAdmin.test.tsx` and Playwright E2E smoke + screenshot capture suite in `frontend/e2e/smoke.spec.ts`.
+- **Checks run:** `npm test` **passed (11/11 tests across 4 files)**; `npm run typecheck` passed; `npm run lint` passed; `npm run build` passed. Playwright live E2E + screenshot capture into `docs/screenshots/` awaits Docker Desktop (`docker-compose` stack) running.
