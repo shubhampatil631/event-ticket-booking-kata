@@ -2,7 +2,7 @@
 
 A full-stack Event Ticket Booking System built for the Incubyte Software Craftsperson assessment using strict Test-Driven Development, FastAPI, PostgreSQL 16, and React + TypeScript. It enforces atomic seat inventory under concurrent load, idempotent booking retries, and role-based event management.
 
-> **Live Demo:** Local stack verified via Docker Compose, FastAPI, PostgreSQL 16, and Playwright E2E.
+> **Live Demo:** [https://event-ticket-booking-kata-frontend-brown.vercel.app/](https://event-ticket-booking-kata-frontend-brown.vercel.app/) | **API Docs:** [https://event-ticket-booking-api-ovzj.onrender.com/docs](https://event-ticket-booking-api-ovzj.onrender.com/docs)
 
 ![Stagepass Upcoming Events Dashboard](docs/screenshots/02-events-list.png)
 
@@ -183,7 +183,7 @@ At 10x, I would add a PostgreSQL read replica for event browsing/search and move
 - **Token storage:** JWTs are stored in `localStorage` (documented XSS trade-off in [ADR-006](docs/adr/006-spa-token-storage.md)).
 - **Admin bootstrap:** `POST /api/auth/register` ignores any client-supplied `role`; admins are seeded only via `python -m app.seed_admin`.
 - **Rate limiter scope:** `InMemoryFixedWindowLimiter` is per-process and resets on restart.
-- **Known gaps:** No live cloud deployment URL is configured; `prompts/` raw transcript files must be copied in by hand before final bundle/submission.
+- **Known gaps:** `prompts/` contains the primary session transcript (`session-01.jsonl`); add any separate chat export if used. Free-tier Render backend spins down after inactivity (~50s cold start).
 
 ---
 
