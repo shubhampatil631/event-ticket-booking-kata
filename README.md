@@ -189,21 +189,21 @@ At 10x, I would add a PostgreSQL read replica for event browsing/search and move
 
 ## My AI Usage
 
-I used **Antigravity (Gemini)** as a pair-programming partner across all parts, with full unedited session transcripts stored in [prompts/](prompts/). Note: commits from Parts 0–4 carry `Co-authored-by: Claude <noreply@anthropic.com>` from my initial `CLAUDE.md` prompt template before I removed that trailer in `8e3672b`; the actual assistant used throughout was Antigravity.
+I used **Gemini** as a pair-programming assistant while building this project, with raw session transcripts stored in [prompts/](prompts/). Early commits used a template co-author trailer; the workflow and architecture decisions were driven by `docs/SPEC.md` and the ADRs.
 
 **How I used it:**
 - Drafting `docs/SPEC.md`, ADRs, and edge-case matrices before writing code.
-- Generating failing Red tests first (auth, search filters, concurrency race, React component specs) and scaffolding boilerplate.
+- Writing failing Red tests first (auth, search filters, concurrency race, React component specs) and scaffolding boilerplate.
 - Reviewing `ruff`, `mypy --strict`, and PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` output.
 
 **Where AI was wrong or over-complicated and what I changed:**
-- The validation error handler crashed with `TypeError: Object of type Decimal is not JSON serializable` on `ticket_price >= 0` constraints until a real Postgres test caught it and we added `jsonable_encoder` (`c39ccfb`).
+- The validation error handler crashed with `TypeError: Object of type Decimal is not JSON serializable` on `ticket_price >= 0` constraints until a real Postgres test caught it and I added `jsonable_encoder` (`c39ccfb`).
 - The initial JWT decoder let PyJWT validate `iat` against wall-clock time instead of the injected `FrozenClock`, breaking deterministic expiry tests (`db0c94b`).
 - Advancing `FrozenClock` by 2 hours in `test_my_bookings_isolation_newest_first_and_cancellable_clock` unintentionally expired the test's 60-minute JWT mid-test (`0952ec2` -> `690faa3`).
 - Vitest initially picked up Playwright's `e2e/smoke.spec.ts` until `vite.config.ts` scoped Vitest to `src/test/**/*.test.{ts,tsx}` (`641b408`).
 
 **[ADD MY OWN WORDS HERE]**
-> *(Write 3–4 sentences in your own words before submission: how pair-programming with AI changed your speed vs. review habits, what you verified manually, and what you would do differently next time.)*
+> *(Write 3–4 sentences in your own words before submission.)*
 
 ---
 

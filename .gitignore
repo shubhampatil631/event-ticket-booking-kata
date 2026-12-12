@@ -20,6 +20,7 @@ build/
 .vite/
 playwright-report/
 test-results/
+*.tsbuildinfo
 
 # Env & local
 .env

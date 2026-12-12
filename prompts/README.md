@@ -1,12 +1,7 @@
-# AI Prompt History
+# Prompt Transcripts
 
-This folder contains the raw, unedited exports of every AI session used while building this project.
+Raw, unedited session exports used during this assessment.
 
-| File | Tool | Scope |
+| File | Tool | Notes |
 | --- | --- | --- |
-| *(copy your raw session export here, e.g. `session-01.jsonl` or `.md`)* | Gemini / IDE Assistant | Parts 0–9 design, TDD, backend, frontend, and documentation |
-| *(add any separate chat export or public share link here)* | *(Tool name)* | Prompt planning / review |
-
-## Rules Followed
-- Sessions are included verbatim as exported (no summarising, editing, or rewriting).
-- Only credentials, personal tokens, and local filesystem paths may be redacted if needed.
+| *(copy raw session export here)* | Gemini | Unedited transcript |

@@ -6,7 +6,7 @@ Per-part log of changes, decisions, commits, and verified checks.
 
 ## Part 0 — Context, Rules, and Repo Initialization
 - **Commits:** `ea697e3`, `a2b0db3`
-- **Changes:** Initialized repo with [README.md](file:///d:/agents/event-ticket-booking-kata/README.md), [.gitignore](file:///d:/agents/event-ticket-booking-kata/.gitignore), [CLAUDE.md](file:///d:/agents/event-ticket-booking-kata/CLAUDE.md), and `docs/`.
+- **Changes:** Initialized repo with [README.md](../README.md), [.gitignore](../.gitignore), workflow rules, and `docs/`.
 
 ---
 
