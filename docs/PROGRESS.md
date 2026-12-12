@@ -64,3 +64,14 @@ Per-part log of changes, decisions, commits, and verified checks.
   - Split `/health` (liveness) and `/ready` (DB check), added structured JSON request logging with `X-Request-ID`, and configured SQLAlchemy pool (`10/20`) and `statement_timeout=5000ms`.
   - Benchmarked 50,000 events in `backend/scripts/benchmark_search.py` and recorded `EXPLAIN ANALYZE` in [perf-notes.md](perf-notes.md) (`18.673 ms` -> `0.575 ms`).
 - **Checks run:** `test_concurrency.py` passed **20/20** consecutive runs; full suite `uv run pytest --cov=app --cov-report=term-missing` **passed (60/60 tests, 95% total coverage)**; `uv run ruff check .` passed; `uv run mypy app tests` passed (57 files).
+
+---
+
+## Part 6 — Frontend Part A (Auth, Events Dashboard, Search, Booking Modal)
+- **Commits:** `5e17a22`..HEAD (Part 6)
+- **Changes:**
+  - Documented palette, typography, and layout in [design-notes.md](design-notes.md) and `localStorage` XSS trade-offs in [adr/006-spa-token-storage.md](adr/006-spa-token-storage.md).
+  - Scaffolded `frontend/` (React 18 + Vite + TypeScript + Tailwind + React Router + Vitest/RTL).
+  - Added typed `apiFetch` client (`Authorization: Bearer`, `{code, message, details, request_id}` error parsing, `401` auto-logout), `AuthContext`, `ToastContext`, `ProtectedRoute`, and shared UI primitives (`Button`, `Input`, `Modal`, `Badge`, `Skeleton`, `EmptyState`).
+  - Implemented `LoginPage`, `RegisterPage`, `EventsPage` (pagination, skeletons, empty/error states), `SearchBar` (debounced, URL-synced, reset), `EventCard` (local date, low-stock hint, sold-out/started disabled states), and `BookModal` (quantity stepper, live total, `Idempotency-Key` per attempt).
+- **Checks run:** `npm test` **passed (8/8 tests across 3 files)**; `npm run typecheck` passed; `npm run lint` passed; `npm run build` passed. Live `docker-compose` run awaits Docker Desktop daemon startup.

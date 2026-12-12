@@ -45,7 +45,7 @@ Plain-language body explaining what was done and what was decided or changed.
 - [x] Part 3: Events CRUD, search, offset pagination, search indexes migration
 - [x] Part 4: Bookings, cancellation, add-seats, price snapshot, strict integer validation
 - [x] Part 5: Concurrency locking, idempotency keys, rate limiting, operability, 50k-row benchmark
-- [ ] Part 6: Pending
+- [x] Part 6: Frontend Part A (auth pages, events dashboard, URL search, booking modal)
 - [ ] Part 7: Pending
 - [ ] Part 8: Pending
 - [ ] Part 9: Pending
