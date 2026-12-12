@@ -13,6 +13,7 @@ import {
   saveAuth,
   setUnauthorizedHandler,
 } from "../api/client";
+import { useToast } from "./ToastContext";
 import type { TokenResponse, User } from "../types/api";
 
 interface AuthContextValue {
@@ -26,6 +27,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { showToast } = useToast();
   const [user, setUser] = useState<User | null>(() => loadAuth()?.user ?? null);
   const [token, setToken] = useState<string | null>(() => loadAuth()?.token ?? null);
 
@@ -36,9 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(() => {
+      logout();
+      showToast("Session expired. Please sign in again.", "error");
+    });
     return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, [logout, showToast]);
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await apiFetch<TokenResponse>("/api/auth/login", {

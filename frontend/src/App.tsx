@@ -1,10 +1,13 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
+import { AdminPage } from "./pages/AdminPage";
 import { EventsPage } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MyBookingsPage } from "./pages/MyBookingsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export function App() {
@@ -28,9 +31,7 @@ export function App() {
                 path="/bookings"
                 element={
                   <ProtectedRoute>
-                    <div className="rounded-xl border border-[#E6E2D8] bg-white p-6 text-sm text-zinc-600">
-                      My Bookings will be implemented in Part 7.
-                    </div>
+                    <MyBookingsPage />
                   </ProtectedRoute>
                 }
               />
@@ -38,13 +39,11 @@ export function App() {
                 path="/admin"
                 element={
                   <ProtectedRoute requireAdmin>
-                    <div className="rounded-xl border border-[#E6E2D8] bg-white p-6 text-sm text-zinc-600">
-                      Admin Console will be implemented in Part 7.
-                    </div>
+                    <AdminPage />
                   </ProtectedRoute>
                 }
               />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Layout>
         </AuthProvider>
